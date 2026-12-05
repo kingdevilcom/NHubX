@@ -119,11 +119,12 @@ const Contact = () => {
               {/* name */}
               <div className="flex flex-col gap-2">
 
-                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-1 font-mono">
+                <label htmlFor="contact-name" className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-1 font-mono">
                   Name
                 </label>
 
                 <input
+                  id="contact-name"
                   type="text"
                   maxLength={80}
                   placeholder="Enter your name"
@@ -139,11 +140,12 @@ const Contact = () => {
               {/* email */}
               <div className="flex flex-col gap-2">
 
-                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-1 font-mono">
+                <label htmlFor="contact-email" className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-1 font-mono">
                   Email
                 </label>
 
                 <input
+                  id="contact-email"
                   type="email"
                   maxLength={120}
                   placeholder="name@email.com"
@@ -161,11 +163,12 @@ const Contact = () => {
             {/* message */}
             <div className="flex flex-col gap-2">
 
-              <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-1 font-mono">
+              <label htmlFor="contact-message" className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-1 font-mono">
                 Message
               </label>
 
               <textarea
+                id="contact-message"
                 rows="5"
                 maxLength={1900}
                 placeholder="Write your message..."
@@ -253,7 +256,7 @@ const Contact = () => {
               </p>
 
               <p className="text-gray-400 font-semibold mt-0.5">
-                contact@nhubx.com
+                <a href="mailto:contact@nhubx.com">contact@nhubx.com</a>
               </p>
 
             </div>

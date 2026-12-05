@@ -94,6 +94,7 @@ const Footer = () => {
 
             <a
               href="https://github.com/NanoKillX"
+              aria-label="GitHub"
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-gray-500 hover:text-white hover:border-white/20 transition"
@@ -103,6 +104,7 @@ const Footer = () => {
 
             <a
               href="https://www.instagram.com/nanokillx/"
+              aria-label="Instagram"
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-gray-500 hover:text-pink-400 hover:border-pink-400/20 transition"
@@ -112,6 +114,7 @@ const Footer = () => {
 
             <a
               href="https://www.facebook.com/profile.php?id=61558472124147"
+              aria-label="Facebook"
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-gray-500 hover:text-blue-400 hover:border-blue-400/20 transition"
@@ -121,6 +124,7 @@ const Footer = () => {
 
             <a
               href="https://api.whatsapp.com/send/?phone=94740356525"
+              aria-label="WhatsApp"
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-gray-500 hover:text-green-400 hover:border-green-400/20 transition"
