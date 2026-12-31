@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { watchExperienceSettings } from '../firebase';
-import { colomboDateKey, normalizeExperienceSettings, resolveExperience } from '../siteStatus';
+import { useAdminLookPreview, useAdminSession } from '../adminPreview';
+import { colomboDateKey, normalizeExperienceSettings, resolveExperience, withFullLookPreview } from '../siteStatus';
 
 const ExperienceContext = createContext(null);
 
@@ -18,6 +19,9 @@ function previewOverrides() {
 export const ExperienceProvider = ({ children }) => {
   const [settings, setSettings] = useState(() => normalizeExperienceSettings());
   const [today, setToday] = useState(() => colomboDateKey());
+  const isAdmin = useAdminSession();
+  const [lookPreview, setLookPreview] = useAdminLookPreview();
+  const adminPreview = isAdmin && lookPreview;
 
   useEffect(() => watchExperienceSettings(
     (value) => setSettings(normalizeExperienceSettings(value)),
@@ -38,10 +42,17 @@ export const ExperienceProvider = ({ children }) => {
   }, []);
 
   const value = useMemo(() => {
-    const merged = normalizeExperienceSettings({ ...settings, ...previewOverrides() });
+    const published = normalizeExperienceSettings(settings);
+    const previewed = withFullLookPreview(published, adminPreview);
+    const merged = normalizeExperienceSettings({ ...previewed, ...previewOverrides() });
     const now = new Date(`${today}T04:00:00Z`);
-    return { ...resolveExperience(now, merged), settings: merged };
-  }, [settings, today]);
+    return {
+      ...resolveExperience(now, merged),
+      settings: published,
+      adminPreview,
+      setAdminLookPreview: setLookPreview,
+    };
+  }, [settings, today, adminPreview, setLookPreview]);
 
   return <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>;
 };

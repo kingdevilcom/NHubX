@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, BarChart3, ChevronDown, ChevronRight, Layers, Loader2, LogOut, Mail, Package, RefreshCw, Send, Settings, Star } from 'lucide-react';
 import { AdminProvider, useAdmin } from '../context/AdminContext';
+import { useAdminLookPreview } from '../adminPreview';
 import AdminLogin from '../components/AdminLogin';
 import AdminAnalytics from '../components/AdminAnalytics';
 import AdminProjectManager from '../components/AdminProjectManager';
@@ -83,6 +84,8 @@ function Admin() {
   const menuButton = useRef(null);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
+  const [, setLookPreview] = useAdminLookPreview();
+  const navigate = useNavigate();
 
   useEffect(() => { document.title = 'Admin workspace | NHubX'; }, []);
 
@@ -122,7 +125,10 @@ function Admin() {
             }} />
           </div>
           <div className="hidden lg:block"><AdminNavigation active={section.id} /></div>
-          <Link to="/" className="mt-auto hidden items-center gap-2 border-t border-white/10 px-3 pt-4 text-sm text-gray-300 hover:text-white lg:flex">View website <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <div className="mt-auto hidden space-y-1 border-t border-white/10 pt-4 lg:block">
+            <Link to="/" className="flex items-center gap-2 px-3 py-1 text-sm text-gray-300 hover:text-white">View website <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <button type="button" onClick={() => { setLookPreview(true); navigate('/'); }} className="flex w-full items-center gap-2 px-3 py-1 text-left text-sm text-nhubx-glow-primary hover:text-white">View full new look <ArrowUpRight size={15} aria-hidden="true" /></button>
+          </div>
         </aside>
 
         <div className="min-w-0 px-4 pb-14 pt-4 sm:px-7 lg:pt-6">

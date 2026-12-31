@@ -10,6 +10,21 @@ export const LOOK_FINALE = Object.freeze({
   liveFrom: '2027-08-31',
 });
 
+export const NEW_YEAR_CELEBRATION = Object.freeze({
+  year: 2027,
+  startsOn: '2026-12-31',
+  endsOn: '2027-01-31',
+});
+
+export function newYearStatus(now = new Date()) {
+  const today = colomboDateKey(now);
+  return {
+    active: today >= NEW_YEAR_CELEBRATION.startsOn && today <= NEW_YEAR_CELEBRATION.endsOn,
+    year: NEW_YEAR_CELEBRATION.year,
+    endsOn: NEW_YEAR_CELEBRATION.endsOn,
+  };
+}
+
 export const lookDrops = Object.freeze([
   { id: 1, part: 'chrome', liveFrom: '2027-01-01', label: 'Page shell, navbar, footer and loading screen' },
   { id: 2, part: 'homeHero', liveFrom: '2027-02-01', label: 'Home hero' },
@@ -89,12 +104,20 @@ export function lookStatus(now = new Date(), settings) {
   };
 }
 
+// Private admin preview: show the complete new look for one signed-in admin
+// without saving `lookMode: 'final'` for the public.
+export function withFullLookPreview(settings, previewing = false) {
+  const normalized = normalizeExperienceSettings(settings);
+  return previewing ? { ...normalized, lookMode: 'final' } : normalized;
+}
+
 export function resolveExperience(now = new Date(), settings) {
   const orders = orderStatus(now, settings);
   const look = lookStatus(now, settings);
   return {
     orders,
     look,
+    newYear: newYearStatus(now),
     isLive: (part) => look.level >= (dropByPart[part] ?? Infinity),
   };
 }

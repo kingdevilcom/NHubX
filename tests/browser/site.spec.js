@@ -484,3 +484,45 @@ test('contact lists Matara and opens a city-level map', async ({ page }) => {
   await expect(map).toHaveAttribute('href', /query=Matara%2C%20Sri%20Lanka$/);
   await expect(page.getByRole('contentinfo').getByText('Matara, Sri Lanka')).toBeVisible();
 });
+
+test('admin previews the full new website from the panel without publishing it', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T06:00:00Z'));
+  await mockSignedInUser(page, 'stharunindu@gmail.com');
+  await page.goto('/admin?tab=content', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: 'Site content' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Admin preview', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'View full new website' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('complementary', { name: 'Admin preview notice' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveAttribute('data-look', 'next');
+
+  await page.getByRole('button', { name: 'Exit preview' }).click();
+  await expect(page.getByRole('complementary', { name: 'Admin preview notice' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveAttribute('data-look', 'classic');
+});
+
+test('the admin look preview stays private when no admin is signed in', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T06:00:00Z'));
+  await page.addInitScript(() => window.localStorage.setItem('nhubx:admin-look-preview', 'final'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveAttribute('data-look', 'classic');
+  await expect(page.getByRole('complementary', { name: 'Admin preview notice' })).toHaveCount(0);
+});
+
+test('the 2027 New Year celebration greets visitors once per session until 31 January 2027', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-15T06:00:00Z'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const greeting = page.getByRole('dialog', { name: 'Happy New Year 2027' });
+  await expect(greeting).toBeVisible();
+  await greeting.getByRole('button', { name: 'Continue to site' }).click();
+  await expect(greeting).toHaveCount(0);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(greeting).toHaveCount(0);
+});
+
+test('the site is back to normal after 31 January 2027', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-31T18:30:00Z'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('dialog', { name: 'Happy New Year 2027' })).toHaveCount(0);
+});

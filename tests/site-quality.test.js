@@ -14,7 +14,7 @@ import { allocateOrderNumber, assignMissingOrderNumbers } from '../server/orderN
 import { orderEmailSummary } from '../server/orderJobs.js';
 import { billingRecord, renderBillingRecord } from '../src/billingRecord.js';
 import { filterAdminOrders, needsCustomerAction, upcomingRenewals } from '../src/orderWorkspace.js';
-import { colomboDateKey, formatColomboDate, lookDrops, normalizeExperienceSettings, orderStatus, resolveExperience } from '../src/siteStatus.js';
+import { colomboDateKey, formatColomboDate, lookDrops, newYearStatus, normalizeExperienceSettings, orderStatus, resolveExperience, withFullLookPreview } from '../src/siteStatus.js';
 import { customerOrder, nextAnnualDate, reminderDays } from '../server/orderModel.js';
 
 test('all twelve palettes can rotate automatically or stay pinned', () => {
@@ -554,4 +554,33 @@ test('admin look pins override the monthly schedule', () => {
 
   assert.equal(resolveExperience(now).look.level, 2);
   assert.equal(resolveExperience(now, { lookMode: 'drop-99' }).look.lookMode, 'auto');
+});
+
+test('admin look preview shows the full new look without changing the published schedule', () => {
+  const now = new Date('2027-02-15T06:00:00Z');
+  const published = { lookMode: 'auto', orderMode: 'paused', reopenOn: '2027-08-31' };
+
+  const preview = resolveExperience(now, withFullLookPreview(published, true));
+  assert.equal(preview.look.lookMode, 'final');
+  assert.equal(preview.look.finale, true);
+  assert.equal(preview.look.level, lookDrops.length);
+  assert.ok(lookDrops.every((drop) => preview.isLive(drop.part)));
+  assert.equal(preview.orders.open, false, 'preview never changes the order pause');
+
+  const off = resolveExperience(now, withFullLookPreview(published, false));
+  assert.equal(off.look.lookMode, 'auto');
+  assert.equal(off.look.level, 2);
+  assert.equal(off.look.finale, false);
+  assert.deepEqual(withFullLookPreview(published, false), normalizeExperienceSettings(published));
+});
+
+test('the 2027 New Year celebration runs through 31 January and then stops', () => {
+  assert.equal(newYearStatus(new Date('2026-12-30T18:29:59Z')).active, false);
+  assert.equal(newYearStatus(new Date('2026-12-30T18:30:00Z')).active, true);
+  assert.equal(newYearStatus(new Date('2027-01-15T06:00:00Z')).active, true);
+  assert.equal(newYearStatus(new Date('2027-01-31T18:29:59Z')).active, true);
+  assert.equal(newYearStatus(new Date('2027-01-31T18:30:00Z')).active, false);
+  assert.equal(newYearStatus(new Date('2027-02-15T06:00:00Z')).active, false);
+  assert.equal(resolveExperience(new Date('2027-01-10T06:00:00Z')).newYear.year, 2027);
+  assert.equal(resolveExperience(new Date('2027-02-10T06:00:00Z')).newYear.active, false);
 });

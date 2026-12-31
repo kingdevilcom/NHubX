@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ExternalLink, X } from 'lucide-react';
+import { useAdminLookPreview } from '../adminPreview';
 import { useExperience } from '../context/ExperienceContext';
 import { saveExperienceSettings } from '../firebase';
 import { formatColomboDate, lookDrops, normalizeExperienceSettings, resolveExperience } from '../siteStatus';
@@ -11,7 +14,9 @@ const lookModes = [
 ];
 
 export default function AdminExperienceSettings({ fieldClass }) {
-  const { settings, orders, look } = useExperience();
+  const { settings } = useExperience();
+  const [lookPreview, setLookPreview] = useAdminLookPreview();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -84,6 +89,32 @@ export default function AdminExperienceSettings({ fieldClass }) {
             : `Drop ${Math.min(effective.look.level + 1, lookDrops.length)} is next${effective.look.nextDrop ? ` on ${formatColomboDate(effective.look.nextDrop.liveFrom)}` : ''}. ${effective.look.level} of ${effective.look.total} drops are live.`}
         </p>
       </fieldset>
+
+      <div className="space-y-3 border-t border-white/10 pt-5">
+        <h4 className="text-sm font-semibold">Admin preview</h4>
+        <p className="text-sm text-gray-300">
+          Open the full new website privately. Only your signed-in admin account sees this look; visitors keep the published schedule.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => { setLookPreview(true); navigate('/'); }}
+            className="inline-flex items-center gap-2 rounded-xl border border-nhubx-glow-primary/40 bg-nhubx-glow-primary/10 px-4 py-2.5 text-sm font-semibold text-nhubx-glow-primary hover:bg-nhubx-glow-primary/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nhubx-glow-primary"
+          >
+            <ExternalLink size={16} aria-hidden="true" /> View full new website
+          </button>
+          {lookPreview && (
+            <button type="button" onClick={() => setLookPreview(false)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-gray-200 hover:bg-white/5">
+              <X size={16} aria-hidden="true" /> Stop preview
+            </button>
+          )}
+        </div>
+        <p className="text-sm text-gray-300">
+          {lookPreview
+            ? 'Preview is on for your account only. Visitors still see the published look.'
+            : 'Preview is off. You and visitors see the published look.'}
+        </p>
+      </div>
 
       <button type="submit" disabled={saving || !draft} className="rounded-xl bg-nhubx-glow-primary hover:bg-nhubx-glow-primary/80 disabled:opacity-50 px-5 py-3 font-bold">
         {saving ? 'Publishing…' : 'Publish experience settings'}
