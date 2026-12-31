@@ -510,19 +510,19 @@ test('the admin look preview stays private when no admin is signed in', async ({
   await expect(page.getByRole('complementary', { name: 'Admin preview notice' })).toHaveCount(0);
 });
 
-test('the 2027 New Year celebration greets visitors once per session until 31 January 2027', async ({ page }) => {
+test('the home hero greets visitors for New Year 2027 until 31 January 2027', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-15T06:00:00Z'));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const greeting = page.getByRole('dialog', { name: 'Happy New Year 2027' });
+  const greeting = page.getByRole('region', { name: 'New Year 2027 greeting' });
   await expect(greeting).toBeVisible();
-  await greeting.getByRole('button', { name: 'Continue to site' }).click();
-  await expect(greeting).toHaveCount(0);
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(greeting.getByRole('heading', { name: 'Happy New Year 2027' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/pricing', { waitUntil: 'domcontentloaded' });
   await expect(greeting).toHaveCount(0);
 });
 
-test('the site is back to normal after 31 January 2027', async ({ page }) => {
+test('the home page is back to normal after 31 January 2027', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-31T18:30:00Z'));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('dialog', { name: 'Happy New Year 2027' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'New Year 2027 greeting' })).toHaveCount(0);
 });

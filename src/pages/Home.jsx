@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, PauseCircle } from 'lucide-react';
 import WhatsAppEnquiry from '../components/WhatsAppEnquiry';
 import HomeReviews from '../components/HomeReviews';
+import NewYearGreeting from '../components/NewYearGreeting';
 import { useContent } from '../context/ContentContext';
 import { useExperience } from '../context/ExperienceContext';
 import { caseStudies } from '../projectCaseStudies';
@@ -14,7 +15,7 @@ const actionClass = 'nx-btn w-full min-h-12 sm:w-auto inline-flex items-center j
 
 export default function Home() {
   const { content } = useContent();
-  const { orders, isLive } = useExperience();
+  const { orders, isLive, newYear } = useExperience();
   useEffect(() => { document.title = 'NHubX | Websites for Sri Lankan Small Businesses'; }, []);
 
   const heroScope = isLive('homeHero') ? ' look-next nx-hero' : '';
@@ -22,9 +23,10 @@ export default function Home() {
 
   return (
     <>
-      <div className="relative min-h-screen flex items-center px-4 sm:px-6 pt-28 pb-20 overflow-hidden">
+      <div className={`relative min-h-screen flex flex-col px-4 sm:px-6 ${newYear.active ? 'pt-36' : 'pt-28'} pb-20 overflow-hidden`}>
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_40%,rgb(var(--fire-primary)/0.07),transparent_45%)]" />
-        <div className="relative max-w-5xl mx-auto w-full text-center">
+        <div className="relative my-auto max-w-5xl mx-auto w-full text-center">
+          <NewYearGreeting />
           <div className={`nx-hero-block${heroScope}`} data-look={isLive('homeHero') ? 'next' : 'classic'}>
             <p className="nx-eyebrow text-sm font-bold uppercase tracking-[0.18em] text-nhubx-glow-primary mb-5">{content.heroTitle} · {content.heroSubtitle}</p>
             <h1 className="nx-hero-title mx-auto max-w-4xl text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.06] text-white">
