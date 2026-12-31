@@ -5,6 +5,8 @@ import { Package, RefreshCw, Search } from 'lucide-react';
 import { app } from '../firebase';
 import { formatLkr, orderButton, orderField, orderRequest } from '../orders';
 import { customerOrdersForView, hasPendingRevision, needsCustomerAction, nextOrderActions, upcomingRenewals } from '../orderWorkspace';
+import { useExperience } from '../context/ExperienceContext';
+import { formatColomboDate } from '../siteStatus';
 import OrderSummary from '../components/OrderSummary';
 import OrderChat from '../components/OrderChat';
 import OrderReview from '../components/OrderReview';
@@ -13,6 +15,7 @@ const auth = getAuth(app);
 const filters = [['all', 'All orders'], ['action', 'Needs my action'], ['active', 'Active'], ['delivered', 'Delivered']];
 
 export default function CustomerOrders() {
+  const { orders: orderIntake } = useExperience();
   const [user, setUser] = useState(undefined);
   const [result, setResult] = useState(null);
   const markChatRead = useCallback((id) => setResult((current) => current && ({
@@ -94,7 +97,7 @@ export default function CustomerOrders() {
       {error && <p role="alert" className="mt-4 text-red-300">{error}</p>}
       {user && !error && result?.uid !== user.uid && <p className="mt-6 text-gray-400" role="status">Loading orders…</p>}
       {user && notice && <p role="status" className="mt-4 rounded-xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-sm text-green-300">{notice}</p>}
-      {user && result?.uid === user.uid && !orders.length && !error && <div className="glass mt-6 rounded-2xl p-6"><p className="font-semibold">No orders found for this email.</p><p className="mt-2 text-sm text-gray-400">Use the email on your quote, or choose a plan if you’re starting a new project.</p><Link to="/pricing" className={orderButton + ' mt-4 inline-block'}>View plans</Link></div>}
+      {user && result?.uid === user.uid && !orders.length && !error && <div className="glass mt-6 rounded-2xl p-6"><p className="font-semibold">No orders found for this email.</p>{orderIntake.open ? <><p className="mt-2 text-sm text-gray-400">Use the email on your quote, or choose a plan if you’re starting a new project.</p><Link to="/pricing" className={orderButton + ' mt-4 inline-block'}>View plans</Link></> : <p className="mt-2 text-sm text-gray-400">Use the email address you gave on your quote. New orders are paused until {formatColomboDate(orderIntake.reopenOn)}, so new projects can’t be started right now.</p>}</div>}
       {user && orders.length > 0 && <>
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {[['Needs your action', ordersToReview.length], ['Development balance', formatLkr(orders.filter((order) => order.stage !== 'Quote sent').reduce((sum, order) => sum + order.total - order.paid, 0))], ['Renewals due soon or overdue', upcomingRenewals(orders).length]].map(([label, value]) => (

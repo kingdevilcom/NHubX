@@ -14,6 +14,7 @@ import { allocateOrderNumber, assignMissingOrderNumbers } from '../server/orderN
 import { orderEmailSummary } from '../server/orderJobs.js';
 import { billingRecord, renderBillingRecord } from '../src/billingRecord.js';
 import { filterAdminOrders, needsCustomerAction, upcomingRenewals } from '../src/orderWorkspace.js';
+import { colomboDateKey, formatColomboDate, lookDrops, normalizeExperienceSettings, orderStatus, resolveExperience } from '../src/siteStatus.js';
 import { customerOrder, nextAnnualDate, reminderDays } from '../server/orderModel.js';
 
 test('all twelve palettes can rotate automatically or stay pinned', () => {
@@ -472,4 +473,85 @@ test('numbered orders use the same readable reference across search and billing'
   assert.equal(billingRecord(order, 'renewal', hosting).reference, 'REN-00008-01-2027');
   assert.equal(billingRecord(order, 'receipt', receipt).reference, 'RCT-00008-01');
   assert.doesNotMatch(renderBillingRecord(billingRecord(order, 'receipt', receipt)), /private-uuid|legacy-id/);
+});
+
+test('new orders are paused until the Sri Lanka reopen date and respect admin overrides', () => {
+  assert.equal(orderStatus(new Date('2026-12-30T18:29:59Z')).open, false);
+  assert.equal(orderStatus(new Date('2027-08-30T18:29:59Z')).open, false);
+  const reopen = new Date('2027-08-30T18:30:00Z');
+  assert.equal(colomboDateKey(reopen), '2027-08-31');
+  assert.equal(orderStatus(reopen).open, true);
+  assert.equal(orderStatus(new Date('2026-12-30T18:30:00Z'), { orderMode: 'open' }).open, true);
+  assert.equal(orderStatus(new Date('2028-01-01T00:00:00Z'), { orderMode: 'paused' }).open, false);
+  assert.equal(orderStatus(new Date('2027-02-28T18:30:00Z'), { orderMode: 'auto', reopenOn: '2027-03-01' }).open, true);
+  assert.equal(orderStatus(new Date('2027-02-28T18:29:59Z'), { orderMode: 'auto', reopenOn: '2027-03-01' }).open, false);
+  assert.equal(orderStatus(new Date('2026-12-31T06:00:00Z')).daysLeft, 243);
+  assert.deepEqual(normalizeExperienceSettings({ orderMode: 'weird', reopenOn: '2027-02-31', lookMode: 'drop-9' }), {
+    orderMode: 'auto',
+    reopenOn: '2027-08-31',
+    lookMode: 'auto',
+  });
+  assert.equal(formatColomboDate('2027-08-31'), '31 August 2027');
+  assert.equal(formatColomboDate('2027-08-31', { short: true }), '31 Aug 2027');
+  assert.equal(formatColomboDate('not-a-date'), '31 August 2027');
+});
+
+test('the new look drops one surface per month and completes on 31 August 2027', () => {
+  assert.deepEqual(lookDrops.map((drop) => drop.liveFrom), [
+    '2027-01-01', '2027-02-01', '2027-03-01', '2027-04-01', '2027-05-01', '2027-06-01', '2027-07-01',
+  ]);
+  assert.equal(new Set(lookDrops.map((drop) => drop.part)).size, lookDrops.length);
+  assert.equal(new Set(lookDrops.map((drop) => drop.label)).size, lookDrops.length);
+
+  const before = resolveExperience(new Date('2026-12-30T18:29:59Z'));
+  assert.equal(before.look.level, 0);
+  assert.equal(before.look.nextDrop.id, 1);
+  assert.ok(lookDrops.every((drop) => !before.isLive(drop.part)));
+
+  lookDrops.forEach((drop, index) => {
+    const start = new Date(drop.liveFrom + 'T00:00:00+05:30');
+    const oneSecondBefore = resolveExperience(new Date(start.getTime() - 1000));
+    assert.equal(oneSecondBefore.look.level, index);
+    assert.equal(oneSecondBefore.isLive(drop.part), false);
+    const resolved = resolveExperience(start);
+    assert.equal(colomboDateKey(start), drop.liveFrom);
+    assert.equal(resolved.look.level, index + 1);
+    assert.equal(resolved.isLive(drop.part), true);
+    assert.equal(resolved.look.nextDrop?.id ?? null, lookDrops[index + 1]?.id ?? null);
+    assert.equal(resolved.look.finale, false);
+    assert.equal(resolved.orders.open, false);
+  });
+
+  const beforeFinale = resolveExperience(new Date('2027-08-30T18:29:59Z'));
+  assert.equal(beforeFinale.look.level, lookDrops.length);
+  assert.equal(beforeFinale.look.nextDrop, null);
+  assert.equal(beforeFinale.look.finale, false);
+  const finale = resolveExperience(new Date('2027-08-30T18:30:00Z'));
+  assert.equal(finale.look.finale, true);
+  assert.ok(lookDrops.every((drop) => finale.isLive(drop.part)));
+  assert.equal(finale.orders.open, true);
+});
+
+test('admin look pins override the monthly schedule', () => {
+  const now = new Date('2027-02-15T06:00:00Z');
+  const drop3 = resolveExperience(now, { lookMode: 'drop-3' });
+  assert.equal(drop3.look.level, 3);
+  assert.equal(drop3.look.pinned, true);
+  assert.equal(drop3.look.nextDrop, null);
+  assert.equal(drop3.isLive('chrome'), true);
+  assert.equal(drop3.isLive('homeSections'), true);
+  assert.equal(drop3.isLive('projects'), false);
+
+  const legacy = resolveExperience(now, { lookMode: 'legacy' });
+  assert.equal(legacy.look.level, 0);
+  assert.equal(legacy.look.finale, false);
+  assert.equal(legacy.isLive('chrome'), false);
+
+  const final = resolveExperience(now, { lookMode: 'final' });
+  assert.equal(final.look.finale, true);
+  assert.equal(final.look.level, lookDrops.length);
+  assert.ok(lookDrops.every((drop) => final.isLive(drop.part)));
+
+  assert.equal(resolveExperience(now).look.level, 2);
+  assert.equal(resolveExperience(now, { lookMode: 'drop-99' }).look.lookMode, 'auto');
 });

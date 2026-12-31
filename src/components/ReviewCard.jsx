@@ -13,7 +13,7 @@ export default function ReviewCard({ review, preview = false, expandable = false
     ? hasMore ? compactText.slice(0, 120).trimEnd() + '…' : compactText
     : review.comment;
   return (
-    <article className={'glass flex min-w-0 flex-col rounded-2xl border border-white/10 ' + (expandable || preview ? 'p-4' : 'p-5 sm:p-6')}>
+    <article className={'nx-review glass flex min-w-0 flex-col rounded-2xl border border-white/10 ' + (expandable || preview ? 'p-4' : 'p-5 sm:p-6')}>
       <div className="flex flex-wrap items-center gap-2.5">
         <ReviewStars rating={review.rating} />
         <span aria-hidden="true" className="text-xs font-semibold tabular-nums text-gray-400">{review.rating}/5</span>

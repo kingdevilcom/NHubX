@@ -2,9 +2,11 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, Cpu } from 'lucide-react';
 import { useProject } from '../context/ProjectContext';
+import { useExperience } from '../context/ExperienceContext';
 
 const ProjectDetailModal = ({ isOpen, project, onClose }) => {
   const { openPreview } = useProject();
+  const { isLive } = useExperience();
   return (
     <AnimatePresence>
       {isOpen && project && (
@@ -26,7 +28,7 @@ const ProjectDetailModal = ({ isOpen, project, onClose }) => {
             transition={{ duration: 0.25 }}
             className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6"
           >
-            <div className="glass-panel w-full max-w-md md:max-w-lg lg:max-w-2xl max-h-[85vh] md:max-h-[80vh] overflow-y-auto border border-white/[0.05] shadow-xl bg-black/60 backdrop-blur-xl relative rounded-xl">
+            <div className={`glass-panel nx-modal w-full max-w-md md:max-w-lg lg:max-w-2xl max-h-[85vh] md:max-h-[80vh] overflow-y-auto border border-white/[0.05] shadow-xl bg-black/60 backdrop-blur-xl relative rounded-xl${isLive('projects') ? ' look-next' : ''}`}>
               
               {/* Sticky Header with Close Button */}
               <div className="sticky top-0 right-0 p-4 flex justify-between items-center bg-white/[0.01] backdrop-blur-md border-b border-white/[0.03] z-10">

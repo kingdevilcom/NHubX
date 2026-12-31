@@ -6,6 +6,7 @@ import ProjectCaseStudies from '../components/ProjectCaseStudies';
 import ProjectReviewList from '../components/ProjectReviewList';
 import { caseStudies } from '../projectCaseStudies';
 import { useProject } from '../context/ProjectContext';
+import { useExperience } from '../context/ExperienceContext';
 import { Shield, Lock, Wifi, Book, Clock, Cpu } from 'lucide-react';
 import { fetchProjects, initializeDefaultProjects } from '../firebase';
 
@@ -146,6 +147,7 @@ const Projects = () => {
     isModalOpen,
     closeModal
   } = useProject();
+  const { isLive } = useExperience();
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -211,11 +213,11 @@ const Projects = () => {
 
   return (
     <>
-      <div className="relative min-h-screen pt-32 pb-24 px-4 sm:px-6 overflow-hidden">
+      <div data-look={isLive('projects') ? 'next' : 'classic'} className={`relative min-h-screen pt-32 pb-24 px-4 sm:px-6 overflow-hidden${isLive('projects') ? ' look-next' : ''}`}>
 
         {/* background glow */}
-        <div className="absolute top-1/4 left-1/4 w-[35rem] h-[35rem] bg-nhubx-glow-primary/[0.02] blur-[120px] rounded-full -z-10" />
-        <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-purple-500/[0.01] blur-[120px] rounded-full -z-10" />
+        <div className="nx-blob absolute top-1/4 left-1/4 w-[35rem] h-[35rem] bg-nhubx-glow-primary/[0.02] blur-[120px] rounded-full -z-10" />
+        <div className="nx-blob absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-purple-500/[0.01] blur-[120px] rounded-full -z-10" />
 
         <div className="max-w-5xl mx-auto">
 
@@ -224,18 +226,18 @@ const Projects = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="nx-page-head text-center mb-16"
           >
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.02] border border-white/[0.06] text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-4 font-mono">
+            <div className="nx-eyebrow inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.02] border border-white/[0.06] text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-4 font-mono">
               Operational Matrix
             </div>
 
-            <h2 className="text-3xl sm:text-4xl md:text-6xl font-black mb-6 uppercase tracking-tight leading-none text-white">
+            <h2 className="nx-page-title text-3xl sm:text-4xl md:text-6xl font-black mb-6 uppercase tracking-tight leading-none text-white">
               Our <span className="glow-text-primary">Projects</span>
             </h2>
 
-            <p className="text-gray-500 mx-auto max-w-xl text-xs sm:text-sm leading-relaxed">
+            <p className="nx-page-lead text-gray-500 mx-auto max-w-xl text-xs sm:text-sm leading-relaxed">
               A curated catalog of secure and modern digital systems.
             </p>
 
@@ -282,7 +284,7 @@ const Projects = () => {
 
                 <button
                   onClick={() => openModal(project)}
-                  className="mt-3 w-full text-[10px] font-bold text-white bg-nhubx-glow-primary hover:bg-nhubx-glow-primary/95 px-4 py-2.5 rounded-lg transition-all uppercase tracking-wider"
+                  className="nx-btn nx-btn-primary mt-3 w-full text-[10px] font-bold text-white bg-nhubx-glow-primary hover:bg-nhubx-glow-primary/95 px-4 py-2.5 rounded-lg transition-all uppercase tracking-wider"
                 >
                   Inspect Module
                 </button>

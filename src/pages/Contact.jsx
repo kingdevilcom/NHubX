@@ -11,8 +11,11 @@ import {
 } from 'lucide-react';
 
 import { saveMessage } from '../firebase';
+import OrdersPausedNotice from '../components/OrdersPausedNotice';
+import { useExperience } from '../context/ExperienceContext';
 
 const Contact = () => {
+  const { orders, isLive } = useExperience();
 
   useEffect(() => {
     document.title = "Contact | NHubX";
@@ -53,12 +56,12 @@ const Contact = () => {
   };
 
   return (
-    <div className="relative min-h-screen pt-32 pb-24 px-4 sm:px-6 overflow-hidden">
+    <div data-look={isLive('pages') ? 'next' : 'classic'} className={`relative min-h-screen pt-32 pb-24 px-4 sm:px-6 overflow-hidden${isLive('pages') ? ' look-next' : ''}`}>
 
       {/* glow bg */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[35rem] h-[35rem] bg-nhubx-glow-primary/5 blur-[120px] rounded-full -z-10" />
+      <div className="nx-blob absolute top-1/3 left-1/2 -translate-x-1/2 w-[35rem] h-[35rem] bg-nhubx-glow-primary/5 blur-[120px] rounded-full -z-10" />
 
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/[0.02] blur-3xl rounded-full -z-10" />
+      <div className="nx-blob absolute bottom-0 right-0 w-96 h-96 bg-purple-500/[0.02] blur-3xl rounded-full -z-10" />
 
       <div className="max-w-4xl mx-auto">
 
@@ -70,10 +73,10 @@ const Contact = () => {
             duration: 0.7,
             ease: [0.16, 1, 0.3, 1]
           }}
-          className="text-center mb-16 max-w-xl mx-auto"
+          className="nx-page-head text-center mb-16 max-w-xl mx-auto"
         >
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-nhubx-glow-primary/10 border border-nhubx-glow-primary/30 text-nhubx-glow-primary text-[10px] font-bold uppercase tracking-widest mb-4">
+          <div className="nx-eyebrow inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-nhubx-glow-primary/10 border border-nhubx-glow-primary/30 text-nhubx-glow-primary text-[10px] font-bold uppercase tracking-widest mb-4">
 
             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
 
@@ -81,7 +84,7 @@ const Contact = () => {
 
           </div>
 
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black mb-6 uppercase tracking-tight leading-none text-white">
+          <h2 className="nx-page-title text-4xl sm:text-5xl md:text-6xl font-black mb-6 uppercase tracking-tight leading-none text-white">
 
             Secure{' '}
 
@@ -109,6 +112,7 @@ const Contact = () => {
 
           </div>
 
+          {orders.open ? (
           <form
             className="flex flex-col gap-6 relative z-10"
             onSubmit={handleSubmit}
@@ -236,6 +240,9 @@ const Contact = () => {
             </Button>
 
           </form>
+          ) : (
+            <OrdersPausedNotice className="relative z-10 border-white/10 bg-transparent" />
+          )}
 
         </Card>
 
