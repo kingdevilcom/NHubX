@@ -23,7 +23,6 @@ import FireParticles from './components/FireParticles';
 import EmberBackdrop from './components/EmberBackdrop';
 import ScrollToTop from './components/ScrollToTop';
 import AdminLookPreviewBar from './components/AdminLookPreviewBar';
-import NewYearCelebration from './components/NewYearCelebration';
 
 import Home from './pages/Home';
 const About = lazy(() => import('./pages/About.jsx'));
@@ -212,7 +211,6 @@ function AppContent() {
         </main>
         {!isAdminRoute && <Footer />}
         {!isAdminRoute && <AdminLookPreviewBar />}
-        {!isAdminRoute && !showStartup && <NewYearCelebration />}
       </div>
       <WebPreviewModal isOpen={isPreviewOpen} url={previewUrl} onClose={closePreview} />
 
