@@ -25,7 +25,7 @@ export default function HomeReviews() {
   ));
 
   return (
-    <div role="region" aria-label="Customer reviews" className="mx-auto mt-8 max-w-3xl text-left">
+    <div role="region" aria-label="Customer reviews" className="nx-reviews mx-auto mt-8 max-w-3xl text-left">
       <div className="mb-2 flex flex-wrap items-center justify-center gap-x-4 text-sm sm:justify-between">
         <div className="flex flex-wrap items-center justify-center gap-2 text-gray-300">
           <ReviewStars rating={score} />

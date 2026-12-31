@@ -1,8 +1,105 @@
 import { expect, test } from '@playwright/test';
 
+// Firestore is blocked in tests, so the site follows the built-in schedule.
+// Most journeys run after the pause ends (1 September 2027); the pause and
+// drop-schedule tests below move the clock to the dates they cover.
 test.beforeEach(async ({ page }) => {
   await page.route('https://firestore.googleapis.com/**', (route) => route.abort());
   await page.route('**/api/country', (route) => route.fulfill({ json: { country: 'LK' } }));
+  await page.clock.setFixedTime(new Date('2027-09-01T06:00:00Z'));
+});
+
+test('while orders are paused the site is browse-only with no enquiry paths', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T06:00:00Z'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const main = page.getByRole('main');
+  await expect(page.getByRole('complementary', { name: 'Order pause announcement' })).toContainText(/Orders paused until 31 Aug 2027/);
+  await expect(main.getByRole('heading', { name: 'Custom websites for Sri Lankan small businesses', level: 1 })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Get a quote' })).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'Chat on WhatsApp' })).toHaveCount(0);
+  await expect(main.getByRole('link', { name: /See our work/ })).toBeVisible();
+  await expect(main.getByText(/New orders are paused until 31 August 2027/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Let's Talk/ })).toHaveCount(0);
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'WhatsApp' })).toHaveCount(0);
+
+  await page.goto('/pricing', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: 'A website plan for every stage.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose plan' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Chat on WhatsApp' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByText('Orders paused until 31 Aug 2027')).toHaveCount(5);
+  await expect(page.getByRole('link', { name: 'Request a quote' })).toHaveCount(0);
+  await expect(page.getByRole('note')).toContainText('New orders are paused');
+
+  await page.goto('/pricing?plan=Mini', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page.getByRole('dialog', { name: 'Mini' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Choose plan' })).toHaveCount(0);
+
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: /Secure Channel/ })).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('New orders are paused');
+  await expect(page.getByRole('button', { name: 'Send Message' })).toHaveCount(0);
+  await expect(page.getByLabel('Name', { exact: true })).toHaveCount(0);
+
+  await page.goto('/websites-for-service-businesses', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('link', { name: 'Get a quote' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Chat on WhatsApp' })).toHaveCount(0);
+  await expect(page.getByRole('note')).toContainText('New orders are paused');
+});
+
+test('orders reopen at Sri Lanka midnight on 31 August 2027', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-08-30T18:29:59Z'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const banner = page.getByRole('complementary', { name: 'Order pause announcement' });
+  await expect(banner).toContainText(/Orders paused until 31 Aug 2027/);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Get a quote' })).toHaveCount(0);
+
+  await page.clock.setFixedTime(new Date('2027-08-30T18:30:00Z'));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('complementary', { name: 'Order pause announcement' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Get a quote' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Chat on WhatsApp' })).toBeVisible();
+  await page.goto('/pricing', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('button', { name: 'Choose plan' })).toHaveCount(5);
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('button', { name: 'Send Message' })).toBeVisible();
+});
+
+test('the new look arrives one surface at a time, month by month', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await page.clock.setFixedTime(new Date('2027-01-15T06:00:00Z'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(nav).toHaveAttribute('data-look', 'next');
+  await expect(page.locator('.nx-hero-block')).toHaveAttribute('data-look', 'classic');
+  await expect(page.getByRole('main').locator('[data-look="classic"]')).toHaveCount(2);
+
+  await page.clock.setFixedTime(new Date('2027-02-15T06:00:00Z'));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.nx-hero-block')).toHaveAttribute('data-look', 'next');
+  await expect(page.locator('.nx-hero-block')).toHaveClass(/look-next/);
+  await expect(page.getByRole('main').locator('[data-look]').nth(1)).toHaveAttribute('data-look', 'classic');
+  await page.goto('/projects', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'classic');
+  await page.goto('/pricing', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'classic');
+
+  await page.clock.setFixedTime(new Date('2027-04-15T06:00:00Z'));
+  await page.goto('/projects', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'next');
+  await page.goto('/pricing', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'classic');
+
+  await page.clock.setFixedTime(new Date('2027-06-15T06:00:00Z'));
+  await page.goto('/pricing', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'next');
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'classic');
+
+  await page.clock.setFixedTime(new Date('2027-07-15T06:00:00Z'));
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'next');
+  await page.goto('/reviews', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('main').locator('[data-look]')).toHaveAttribute('data-look', 'next');
 });
 
 test('homepage navigation loads pricing on demand', async ({ page, isMobile }) => {
@@ -11,7 +108,7 @@ test('homepage navigation loads pricing on demand', async ({ page, isMobile }) =
   await page.addInitScript(() => {
     const observer = new MutationObserver(() => {
       const splash = document.querySelector('[role="status"][aria-label="Loading NHubX"]');
-      if (splash?.textContent.includes('INITIALIZING SYSTEMS...') && /\b\d+%/.test(splash.textContent)) {
+      if (/INITIALIZING SYSTEMS\.\.\.|LOADING NHUBX/.test(splash?.textContent ?? '') && /\d+%/.test(splash?.textContent ?? '')) {
         document.documentElement.dataset.sawStartupSplash = 'true';
         observer.disconnect();
       }

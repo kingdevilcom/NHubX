@@ -3,9 +3,11 @@ import { useEffect } from 'react';
 import Card from '../components/Card';
 import { Terminal } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
+import { useExperience } from '../context/ExperienceContext';
 
 const Developer = () => {
   const { content } = useContent();
+  const { isLive } = useExperience();
 
   useEffect(() => {
     document.title = "Developer | NHubX";
@@ -14,12 +16,12 @@ const Developer = () => {
   const skills = content.skills;
 
   return (
-    <div className="relative min-h-screen pt-32 pb-24 px-4 sm:px-6 overflow-hidden">
+    <div className={`relative min-h-screen pt-32 pb-24 px-4 sm:px-6 overflow-hidden${isLive('about') ? ' look-next' : ''}`}>
 
       {/* glow */}
-      <div className="absolute top-10 right-10 w-96 h-96 bg-nhubx-glow-primary/[0.02] blur-[120px] rounded-full -z-10 animate-glow-pulse" />
+      <div className="nx-blob absolute top-10 right-10 w-96 h-96 bg-nhubx-glow-primary/[0.02] blur-[120px] rounded-full -z-10 animate-glow-pulse" />
 
-      <div className="absolute bottom-10 left-10 w-[30rem] h-[30rem] bg-purple-500/[0.01] blur-[120px] rounded-full -z-10" />
+      <div className="nx-blob absolute bottom-10 left-10 w-[30rem] h-[30rem] bg-purple-500/[0.01] blur-[120px] rounded-full -z-10" />
 
       <div className="max-w-5xl mx-auto">
 
@@ -28,16 +30,16 @@ const Developer = () => {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="mb-16"
+          className="nx-page-head mb-16"
         >
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.02] border border-white/[0.06] text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-4 font-mono">
+          <div className="nx-eyebrow inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.02] border border-white/[0.06] text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-4 font-mono">
 
             System Profile Active
 
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-6xl font-black mb-6 uppercase tracking-tight leading-none text-white">
+          <h1 className="nx-page-title text-3xl sm:text-4xl md:text-6xl font-black mb-6 uppercase tracking-tight leading-none text-white">
 
             The{' '}
 

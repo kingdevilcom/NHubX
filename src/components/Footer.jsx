@@ -1,5 +1,6 @@
 import { MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useExperience } from '../context/ExperienceContext';
 
 import {
   FaGithub,
@@ -9,11 +10,12 @@ import {
 } from 'react-icons/fa';
 
 const Footer = () => {
+  const { orders, isLive } = useExperience();
   return (
-    <footer className="w-[95%] sm:w-[92%] md:w-[90%] max-w-7xl mx-auto mt-20 mb-8 px-6 md:px-10 py-8 rounded-[28px] border border-white/[0.06] bg-black/50 backdrop-blur-2xl relative overflow-hidden">
+    <footer className={`nx-footer w-[95%] sm:w-[92%] md:w-[90%] max-w-7xl mx-auto mt-20 mb-8 px-6 md:px-10 py-8 rounded-[28px] border border-white/[0.06] bg-black/50 backdrop-blur-2xl relative overflow-hidden${isLive('chrome') ? ' look-next' : ''}`}>
 
       {/* glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[180px] bg-nhubx-glow-primary/[0.04] blur-[120px] rounded-full pointer-events-none" />
+      <div className="nx-footer-glow absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[180px] bg-nhubx-glow-primary/[0.04] blur-[120px] rounded-full pointer-events-none" />
 
       <div className="relative z-10 flex flex-col gap-8">
 
@@ -122,15 +124,17 @@ const Footer = () => {
               <FaFacebookF size={16} />
             </a>
 
-            <a
-              href="https://api.whatsapp.com/send/?phone=94740356525"
-              aria-label="WhatsApp"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-gray-500 hover:text-green-400 hover:border-green-400/20 transition"
-            >
-              <FaWhatsapp size={16} />
-            </a>
+            {orders.open && (
+              <a
+                href="https://api.whatsapp.com/send/?phone=94740356525"
+                aria-label="WhatsApp"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-gray-500 hover:text-green-400 hover:border-green-400/20 transition"
+              >
+                <FaWhatsapp size={16} />
+              </a>
+            )}
 
           </div>
         </div>

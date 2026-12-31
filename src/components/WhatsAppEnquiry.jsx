@@ -1,10 +1,13 @@
 import { MessageCircle } from 'lucide-react';
 import { trackPricingEvent } from '../firebase';
 import { whatsappEnquiryUrl } from '../salesOffer';
+import { useExperience } from '../context/ExperienceContext';
 
 const eventsBySource = { home: 'whatsappHome', pricing: 'whatsappPricing', 'service-page': 'whatsappService' };
 
 export default function WhatsAppEnquiry({ planName, source, className }) {
+  const { orders } = useExperience();
+  if (!orders.open) return null;
   return (
     <a
       href={whatsappEnquiryUrl(planName)}

@@ -11,6 +11,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 
 import { ProjectProvider, useProject } from './context/ProjectContext';
 import { ContentProvider } from './context/ContentContext';
+import { ExperienceProvider, useExperience } from './context/ExperienceContext';
 import { trackLeadSourceEvent, trackPageView } from './firebase';
 import { captureLeadVisit } from './leadSource';
 
@@ -19,6 +20,7 @@ import Footer from './components/Footer';
 import LoadingScreen from './components/LoadingScreen';
 import WebPreviewModal from './components/WebPreviewModal';
 import FireParticles from './components/FireParticles';
+import EmberBackdrop from './components/EmberBackdrop';
 import ScrollToTop from './components/ScrollToTop';
 
 import Home from './pages/Home';
@@ -48,8 +50,9 @@ const PageWrapper = ({ children }) => (
 );
 
 function PageLoading() {
+  const { isLive } = useExperience();
   return (
-    <div role="status" aria-label="Loading page" className="flex min-h-[50vh] items-center justify-center">
+    <div role="status" aria-label="Loading page" className={`flex min-h-[50vh] items-center justify-center${isLive('chrome') ? ' look-next' : ''}`}>
       <span aria-hidden="true" className="h-10 w-10 rounded-full border-2 border-white/10 border-t-nhubx-glow-primary motion-safe:animate-spin" />
     </div>
   );
@@ -172,6 +175,8 @@ const AnimatedRoutes = ({ startupComplete }) => {
 
 function AppContent() {
   const { isPreviewOpen, previewUrl, closePreview } = useProject();
+  const { isLive } = useExperience();
+  const newChrome = isLive('chrome');
   const [showStartup, setShowStartup] = useState(true);
   const finishStartup = useCallback(() => setShowStartup(false), []);
 
@@ -195,8 +200,8 @@ function AppContent() {
       <AnimatePresence>
         {showStartup && <LoadingScreen key="startup" onComplete={finishStartup} />}
       </AnimatePresence>
-      <div inert={showStartup} className="min-h-screen text-white flex flex-col">
-        {!showStartup && !isAdminRoute && <FireParticles zIndex={1} />}
+      <div inert={showStartup} className={`min-h-screen text-white flex flex-col${newChrome ? ' nx-type' : ''}`}>
+        {!showStartup && !isAdminRoute && (newChrome ? <EmberBackdrop zIndex={1} /> : <FireParticles zIndex={1} />)}
         {!isAdminRoute && <Navbar />}
         <main className="flex-grow relative z-10">
           <Suspense fallback={showStartup ? null : <PageLoading />}>
@@ -220,7 +225,9 @@ function App() {
 
       <ProjectProvider>
         <ContentProvider>
-          <MotionConfig reducedMotion="user"><AppContent /></MotionConfig>
+          <ExperienceProvider>
+            <MotionConfig reducedMotion="user"><AppContent /></MotionConfig>
+          </ExperienceProvider>
         </ContentProvider>
       </ProjectProvider>
 

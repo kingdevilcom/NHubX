@@ -73,6 +73,14 @@ export const watchThemeSetting = (onChange, onError) =>
 export const saveThemeSetting = (selection) =>
   setDoc(themeDocument, { selection, updatedAt: serverTimestamp() }, { merge: true });
 
+const experienceDocument = doc(db, 'siteContent', 'experience');
+
+export const watchExperienceSettings = (onChange, onError) =>
+  onSnapshot(experienceDocument, (snapshot) => onChange(snapshot.data()), onError);
+
+export const saveExperienceSettings = (settings) =>
+  setDoc(experienceDocument, { ...settings, updatedAt: serverTimestamp() }, { merge: true });
+
 const recordPageView = (path) =>
   addDoc(collection(db, 'pageViews'), {
     path,

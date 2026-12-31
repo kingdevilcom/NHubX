@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, Database, Globe2, Loader2, Send, Server, X } from 'lucide-react';
+import { Check, ChevronRight, Database, Globe2, Loader2, PauseCircle, Send, Server, X } from 'lucide-react';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/min';
 import { saveMessage, trackPricingEvent } from '../firebase';
 import PricingGuide from '../components/PricingGuide';
 import PricingExamples from '../components/PricingExamples';
 import WhatsAppEnquiry from '../components/WhatsAppEnquiry';
+import OrdersPausedNotice from '../components/OrdersPausedNotice';
+import { useExperience } from '../context/ExperienceContext';
+import { formatColomboDate } from '../siteStatus';
 import { entryPlan } from '../salesOffer';
 import { preparePlanEnquiry } from '../planEnquiry';
 
@@ -38,14 +41,26 @@ const Pricing = ({ ready }) => {
   const countryChanged = useRef(false);
   const trackedPlan = useRef(null);
   const successHeading = useRef(null);
+  const { orders, isLive } = useExperience();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedPlan, setSelectedPlan] = useState(() => plans.find(({ name }) => name === searchParams.get('plan')) ?? null);
+  const [selectedPlan, setSelectedPlan] = useState(() => (orders.open ? plans.find(({ name }) => name === searchParams.get('plan')) ?? null : null));
   const [form, setForm] = useState({ name: '', country: 'LK', whatsapp: '', email: '', details: '' });
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [fieldError, setFieldError] = useState(null);
 
   useEffect(() => { document.title = 'Pricing | NHubX'; }, []);
+
+  useEffect(() => {
+    if (orders.open || !searchParams.has('plan')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('plan');
+    setSearchParams(next, { replace: true });
+  }, [orders.open, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (!orders.open) setSelectedPlan(null);
+  }, [orders.open]);
 
   useEffect(() => {
     if (status === 'success') successHeading.current?.focus();
@@ -114,6 +129,7 @@ const Pricing = ({ ready }) => {
     };
   }, [ready, selectedPlan]);
   const openPlanForm = (plan) => {
+    if (!orders.open) return;
     setSelectedPlan(plan);
     setStatus('idle');
     setError('');
@@ -185,25 +201,34 @@ const Pricing = ({ ready }) => {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-24 px-4 sm:px-6">
+    <div data-look={isLive('pricing') ? 'next' : 'classic'} className={`min-h-screen pt-32 pb-24 px-4 sm:px-6${isLive('pricing') ? ' look-next nx-pricing' : ''}`}>
       <div className="max-w-7xl mx-auto">
-        <header className="max-w-3xl mx-auto text-center mb-14">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-nhubx-glow-primary mb-4">Simple Sri Lankan pricing</p>
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-5">A website plan for every stage.</h1>
+        <header className="nx-page-head max-w-3xl mx-auto text-center mb-14">
+          <p className="nx-eyebrow text-xs font-bold uppercase tracking-[0.2em] text-nhubx-glow-primary mb-4">Simple Sri Lankan pricing</p>
+          <h1 className="nx-page-title text-4xl sm:text-6xl font-black tracking-tight mb-5">A website plan for every stage.</h1>
           <p className="text-gray-500 leading-relaxed">Custom websites with transparent development, setup and annual hosting costs. Choose a starting point and we’ll confirm the final scope before work begins.</p>
         </header>
 
         <div className="grid md:grid-cols-2 xl:grid-cols-5 gap-4 items-stretch">
           {plans.map((plan) => (
-            <article key={plan.name} className={`relative flex flex-col rounded-2xl border p-6 ${plan.popular ? 'border-nhubx-glow-primary/60 bg-nhubx-glow-primary/[0.07] shadow-glow' : 'border-white/[0.08] bg-white/[0.02]'}`}>
-              {plan.popular && <span className="absolute -top-3 left-5 rounded-full bg-nhubx-glow-primary px-3 py-1 text-[9px] font-black uppercase tracking-wider">Most popular</span>}
-              <h2 className="text-xl font-bold">{plan.name}</h2>
+            <article key={plan.name} className={`nx-plan relative flex flex-col rounded-2xl border p-6 ${plan.popular ? 'nx-plan-featured border-nhubx-glow-primary/60 bg-nhubx-glow-primary/[0.07] shadow-glow' : 'border-white/[0.08] bg-white/[0.02]'}`}>
+              {plan.popular && <span className="nx-badge absolute -top-3 left-5 rounded-full bg-nhubx-glow-primary px-3 py-1 text-[9px] font-black uppercase tracking-wider">Most popular</span>}
+              <h2 className="nx-plan-name text-xl font-bold">{plan.name}</h2>
               <p className="mt-3 min-h-16 text-xs leading-relaxed text-gray-500">{plan.description}</p>
-              <div className="my-6"><span className="text-xs text-gray-500">LKR</span><p className="text-3xl font-black text-white">{plan.price}</p><p className="text-[10px] uppercase tracking-wider text-gray-600">development</p></div>
+              <div className="my-6"><span className="text-xs text-gray-500">LKR</span><p className="nx-plan-price text-3xl font-black text-white">{plan.price}</p><p className="text-[10px] uppercase tracking-wider text-gray-600">development</p></div>
               <ul className="space-y-3 flex-1">{plan.features.map((feature) => <li key={feature} className="flex items-start gap-2 text-xs text-gray-400"><Check size={14} className="text-nhubx-glow-primary shrink-0 mt-0.5" />{feature}</li>)}</ul>
               <div className="mt-6 pt-4 border-t border-white/[0.06]"><p className="text-[10px] uppercase tracking-wider text-gray-600">Hosting</p><p className="text-sm font-semibold mt-1">{plan.hosting}</p></div>
-              <button onClick={() => openPlanForm(plan)} className={`mt-5 inline-flex items-center justify-center gap-1 rounded-xl py-3 text-xs font-bold uppercase tracking-wider transition-colors ${plan.popular ? 'bg-nhubx-glow-primary hover:bg-nhubx-glow-hover' : 'bg-white/[0.05] hover:bg-white/[0.1]'}`}>Choose plan <ChevronRight size={14} /></button>
-              <WhatsAppEnquiry planName={plan.name} source="pricing" className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white" />
+              {orders.open ? (
+                <>
+                  <button type="button" onClick={() => openPlanForm(plan)} className={`nx-btn mt-5 inline-flex items-center justify-center gap-1 rounded-xl py-3 text-xs font-bold uppercase tracking-wider transition-colors ${plan.popular ? 'nx-btn-primary bg-nhubx-glow-primary hover:bg-nhubx-glow-hover' : 'nx-btn-ghost bg-white/[0.05] hover:bg-white/[0.1]'}`}>Choose plan <ChevronRight size={14} /></button>
+                  <WhatsAppEnquiry planName={plan.name} source="pricing" className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white" />
+                </>
+              ) : (
+                <p className="nx-plan-paused mt-5 flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-3 text-center text-[11px] font-semibold text-gray-400">
+                  <PauseCircle size={13} aria-hidden="true" className="shrink-0 text-nhubx-glow-primary" />
+                  Orders paused until {formatColomboDate(orders.reopenOn, { short: true })}
+                </p>
+              )}
             </article>
           ))}
         </div>
@@ -222,7 +247,7 @@ const Pricing = ({ ready }) => {
 
         <PricingGuide plans={plans} />
 
-        <section className="mt-16 rounded-2xl border border-nhubx-glow-primary/20 bg-nhubx-glow-primary/[0.06] p-8 sm:p-12 text-center"><h2 className="text-3xl sm:text-4xl font-black">Need something more specific?</h2><p className="mt-3 text-gray-500">E-commerce, booking systems, AI tools and custom platforms are quoted according to scope.</p><Link to="/contact" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-nhubx-glow-primary px-6 py-3 text-xs font-bold uppercase tracking-wider">Request a quote <ChevronRight size={15} /></Link></section>
+        <section className="nx-pricing-cta mt-16 rounded-2xl border border-nhubx-glow-primary/20 bg-nhubx-glow-primary/[0.06] p-8 sm:p-12 text-center"><h2 className="text-3xl sm:text-4xl font-black">Need something more specific?</h2><p className="mt-3 text-gray-500">E-commerce, booking systems, AI tools and custom platforms are quoted according to scope.</p>{orders.open ? <Link to="/contact" className="nx-btn nx-btn-primary mt-7 inline-flex items-center gap-2 rounded-xl bg-nhubx-glow-primary px-6 py-3 text-xs font-bold uppercase tracking-wider">Request a quote <ChevronRight size={15} /></Link> : <OrdersPausedNotice className="mx-auto mt-7 max-w-xl" />}</section>
       </div>
 
       {selectedPlan && (

@@ -2,15 +2,17 @@ import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import Button from '../components/Button';
+import { useExperience } from '../context/ExperienceContext';
 
 const NotFound = () => {
+  const { isLive } = useExperience();
 
   useEffect(() => {
     document.title = "404 | NHubX";
   }, []);
 
   return (
-    <div className="h-screen flex flex-col items-center justify-center px-6 text-center relative overflow-hidden">
+    <div className={`h-screen flex flex-col items-center justify-center px-6 text-center relative overflow-hidden${isLive('pages') ? ' look-next nx-not-found' : ''}`}>
 
       <motion.div
         initial={{
@@ -31,7 +33,7 @@ const NotFound = () => {
       >
 
         {/* big 404 */}
-        <h1 className="text-[150px] md:text-[250px] font-black tracking-tighter leading-none animate-glitch opacity-20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none text-white">
+        <h1 className="nx-404-bg text-[150px] md:text-[250px] font-black tracking-tighter leading-none animate-glitch opacity-20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none text-white">
 
           404
 
